@@ -184,7 +184,7 @@ export default function EnquiryFormModal({
                         <>
                           Admissions Open{" "}
                           <span className="text-brand-secondary">
-                            2026-2027
+                            2027-2028
                           </span>
                         </>
                       )}

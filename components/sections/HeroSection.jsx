@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const SLIDES = [
-  { desktop: "/banner/banner-4.webp", mobile: "/banner/banner-mob-4.webp" },
+  { desktop: "/banner/banner-04.png", mobile: "/banner/mob-banner-04.png" },
   { desktop: "/banner/banner-2.webp", mobile: "/banner/banner-mob-2.webp" },
   { desktop: "/banner/banner-1.webp", mobile: "/banner/banner-mob-1.webp" },
 ];

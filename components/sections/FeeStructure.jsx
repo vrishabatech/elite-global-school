@@ -82,7 +82,7 @@ const MADHAVARAM_DATA = {
     benefitTextStart: "A one-time flat discount of",
     benefitAmount: "₹2,500/-",
     benefitTextEnd:
-      "is applied for the students of Grade V - VII transitioning to our Madhavaram Campus for the 2026-27 Academic Year.",
+      "is applied for the students of Grade V - VII transitioning to our Madhavaram Campus for the 2027-28 Academic Year.",
   },
   "CLASS IX & X": {
     hasPartPayment: true,
@@ -132,7 +132,7 @@ const VILLIVAKKAM_DATA = {
     benefitTextStart: "A flat discount of",
     benefitAmount: "₹1,500/-",
     benefitTextEnd:
-      "is applied for the students of LKG to STD V willing to transfer to our Madhavaram Campus for the 2026-27 Academic Year.",
+      "is applied for the students of LKG to STD V willing to transfer to our Madhavaram Campus for the 2027-28 Academic Year.",
   },
   "CLASS I - III": {
     hasPartPayment: true,
@@ -166,7 +166,7 @@ const VILLIVAKKAM_DATA = {
     benefitTextStart: "A flat discount of",
     benefitAmount: "₹1,500/-",
     benefitTextEnd:
-      "is applied for the students of LKG to STD V willing to transfer to our Madhavaram Campus for the 2026-27 Academic Year.",
+      "is applied for the students of LKG to STD V willing to transfer to our Madhavaram Campus for the 2027-28 Academic Year.",
   },
 };
 
@@ -197,7 +197,7 @@ export default function FeeStructure() {
             whileInView={{ opacity: 1, y: 0 }}
             className="text-brand-secondary font-bold tracking-[0.3em] uppercase text-sm mb-4 block"
           >
-            Academic Year 2026-27
+            Academic Year 2027-2028
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
