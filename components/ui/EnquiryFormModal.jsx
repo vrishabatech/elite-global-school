@@ -2,10 +2,17 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { submitContactForm } from "@/lib/contactSubmit";
+import { submitAdmissionForm } from "@/lib/admissionSubmit";
+
+const gradeOptions = [
+  "PreKG",
+  "LKG",
+  "UKG",
+  ...Array.from({ length: 9 }, (_, index) => `Grade ${index + 1}`),
+];
 
 /* ──────────────────────────────────────────
-   API CONFIG (same endpoint as ContactSection)
+   API CONFIG (admissions endpoint)
 ────────────────────────────────────────── */
 /* ──────────────────────────────────────────
    ANIMATION VARIANTS
@@ -42,11 +49,19 @@ export default function EnquiryFormModal({
     name: "",
     email: "",
     phone: "",
+    admissionLookingFor: "",
+    currentResidentialArea: "",
     message: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
+  const [gradeMenuOpen, setGradeMenuOpen] = useState(false);
+
+  const handleClose = () => {
+    setGradeMenuOpen(false);
+    onClose();
+  };
 
   /* ── VALIDATION ── */
   const validate = () => {
@@ -57,6 +72,10 @@ export default function EnquiryFormModal({
     if (!form.phone.trim()) e.phone = "Phone is required";
     else if (!/^[0-9]{10}$/.test(form.phone.replace(/\s/g, "")))
       e.phone = "Enter a valid 10-digit number";
+    if (!form.admissionLookingFor)
+      e.admissionLookingFor = "Please select a grade";
+    if (!form.currentResidentialArea.trim())
+      e.currentResidentialArea = "Current residential area is required";
     if (!isProspectus && !form.message.trim())
       e.message = "Message is required";
     return e;
@@ -78,11 +97,12 @@ export default function EnquiryFormModal({
         name: form.name,
         email: form.email,
         phone: form.phone,
+        admission_looking_for: form.admissionLookingFor,
+        current_residential_area: form.currentResidentialArea,
         message: isProspectus ? "Prospectus" : form.message,
-        source: isProspectus ? "prospectus" : "contact_modal",
       };
 
-      await submitContactForm(payload);
+      await submitAdmissionForm(payload);
 
       /* If prospectus → trigger download */
       if (isProspectus) {
@@ -97,8 +117,15 @@ export default function EnquiryFormModal({
       setSubmitted(true);
       setTimeout(() => {
         setSubmitted(false);
-        setForm({ name: "", email: "", phone: "", message: "" });
-        onClose();
+        setForm({
+          name: "",
+          email: "",
+          phone: "",
+          admissionLookingFor: "",
+          currentResidentialArea: "",
+          message: "",
+        });
+        handleClose();
       }, 3000);
     } catch (err) {
       console.error("Submit error:", err);
@@ -113,9 +140,15 @@ export default function EnquiryFormModal({
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
   };
 
+  const handleGradeSelect = (grade) => {
+    setForm((prev) => ({ ...prev, admissionLookingFor: grade }));
+    setErrors((prev) => ({ ...prev, admissionLookingFor: "" }));
+    setGradeMenuOpen(false);
+  };
+
   /* ── INPUT STYLE ── */
   const inputClass = (field) =>
-    `w-full px-4 py-3 border rounded-sm font-secondary text-sm text-gray-700 placeholder-gray-400 outline-none transition-colors duration-200 focus:border-brand-secondary ${
+    `w-full h-11 px-3.5 border rounded-md font-secondary text-sm text-gray-700 placeholder-gray-400 outline-none transition-all duration-200 focus:border-brand-secondary focus:ring-2 focus:ring-brand-secondary/10 ${
       errors[field]
         ? "border-red-500 bg-red-50/50"
         : "border-gray-200 bg-white hover:border-gray-300"
@@ -125,7 +158,7 @@ export default function EnquiryFormModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5"
           variants={backdropVariants}
           initial="hidden"
           animate="visible"
@@ -134,7 +167,7 @@ export default function EnquiryFormModal({
           {/* BACKDROP */}
           <div
             className="absolute inset-0 bg-brand-accent/70 backdrop-blur-sm"
-            onClick={onClose}
+            onClick={handleClose}
           />
 
           {/* MODAL */}
@@ -143,16 +176,16 @@ export default function EnquiryFormModal({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="relative w-full max-w-md overflow-hidden shadow-2xl"
+            className="relative w-full max-w-[480px] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-lg shadow-2xl"
           >
             {/* TOP BAR — brand gradient */}
             <div className="h-1.5 bg-gradient-to-r from-brand-primary via-brand-secondary to-brand-primary" />
 
-            <div className="bg-white px-6 pt-6 pb-8 sm:px-8">
+            <div className="bg-white px-4 pb-5 pt-5 sm:px-6 sm:pb-6">
               {/* CLOSE */}
               <button
-                onClick={onClose}
-                className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-sm bg-gray-100 hover:bg-brand-primary hover:text-white text-gray-500 transition-colors duration-200 cursor-pointer"
+                onClick={handleClose}
+                className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-gray-100 text-gray-500 transition-colors duration-200 hover:bg-brand-primary hover:text-white sm:right-5 sm:top-5"
                 aria-label="Close"
               >
                 <svg
@@ -173,8 +206,8 @@ export default function EnquiryFormModal({
               {!submitted ? (
                 <>
                   {/* HEADER */}
-                  <div className="mb-6">
-                    <h3 className="text-2xl font-bold text-brand-accent font-primary leading-tight">
+                  <div className="mb-4 pr-10">
+                    <h3 className="text-xl font-bold text-brand-accent font-primary leading-tight sm:text-2xl">
                       {isProspectus ? (
                         <>
                           Download{" "}
@@ -189,7 +222,7 @@ export default function EnquiryFormModal({
                         </>
                       )}
                     </h3>
-                    <p className="mt-1.5 text-sm text-gray-500">
+                    <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                       {isProspectus
                         ? "Fill in your details to get our school prospectus"
                         : "We'd love to hear from you. Send us a message!"}
@@ -197,7 +230,10 @@ export default function EnquiryFormModal({
                   </div>
 
                   {/* FORM */}
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form
+                    onSubmit={handleSubmit}
+                    className="grid grid-cols-1 gap-3"
+                  >
                     {/* NAME */}
                     <div>
                       <input
@@ -246,6 +282,99 @@ export default function EnquiryFormModal({
                       )}
                     </div>
 
+                    {/* ADMISSION LOOKING FOR */}
+                    <div>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded={gradeMenuOpen}
+                          onClick={() => setGradeMenuOpen((open) => !open)}
+                          className={`${inputClass("admissionLookingFor")} flex cursor-pointer items-center justify-between bg-white text-left ${
+                            gradeMenuOpen
+                              ? "border-brand-secondary ring-2 ring-brand-secondary/10"
+                              : ""
+                          }`}
+                        >
+                          <span
+                            className={
+                              form.admissionLookingFor
+                                ? "text-gray-700"
+                                : "text-gray-400"
+                            }
+                          >
+                            {form.admissionLookingFor ||
+                              "Admission looking for *"}
+                          </span>
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            className={`h-4 w-4 shrink-0 text-brand-secondary transition-transform duration-200 ${
+                              gradeMenuOpen ? "rotate-180" : ""
+                            }`}
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
+
+                        {gradeMenuOpen && (
+                          <div
+                            role="listbox"
+                            aria-label="Admission looking for"
+                            className="admission-grade-scrollbar absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-44 overflow-y-auto overscroll-contain rounded-md border border-gray-200 bg-white p-1.5 shadow-xl"
+                          >
+                            {gradeOptions.map((grade) => {
+                              const selected =
+                                form.admissionLookingFor === grade;
+
+                              return (
+                                <button
+                                  key={grade}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={selected}
+                                  onClick={() => handleGradeSelect(grade)}
+                                  className={`flex min-h-10 w-full items-center rounded px-3 text-left text-sm transition-colors ${
+                                    selected
+                                      ? "bg-brand-primary text-white"
+                                      : "text-gray-700 hover:bg-brand-secondary/10 hover:text-brand-primary"
+                                  }`}
+                                >
+                                  {grade}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                      {errors.admissionLookingFor && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.admissionLookingFor}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* CURRENT RESIDENTIAL AREA */}
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="Current Residential Area *"
+                        value={form.currentResidentialArea}
+                        onChange={handleChange("currentResidentialArea")}
+                        className={inputClass("currentResidentialArea")}
+                      />
+                      {errors.currentResidentialArea && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.currentResidentialArea}
+                        </p>
+                      )}
+                    </div>
+
                     {/* MESSAGE (only shown for contact mode) */}
                     {!isProspectus && (
                       <div>
@@ -253,8 +382,8 @@ export default function EnquiryFormModal({
                           placeholder="Your Message *"
                           value={form.message}
                           onChange={handleChange("message")}
-                          rows={3}
-                          className={`${inputClass("message")} resize-y`}
+                          rows={2}
+                          className={`${inputClass("message")} h-auto min-h-20 resize-y py-3`}
                         />
                         {errors.message && (
                           <p className="mt-1 text-xs text-red-500">
@@ -270,7 +399,7 @@ export default function EnquiryFormModal({
                       disabled={submitting}
                       whileHover={{ scale: submitting ? 1 : 1.02 }}
                       whileTap={{ scale: submitting ? 1 : 0.97 }}
-                      className={`w-full py-3 rounded-sm font-secondary text-sm font-semibold tracking-wide text-white transition-all duration-300 cursor-pointer ${
+                      className={`w-full rounded-md py-2.5 font-secondary text-sm font-semibold tracking-wide text-white transition-all duration-300 cursor-pointer ${
                         submitting
                           ? "bg-gray-400 cursor-not-allowed"
                           : "bg-brand-accent hover:bg-brand-primary shadow-lg shadow-brand-accent/20 hover:shadow-brand-primary/30"
@@ -289,7 +418,7 @@ export default function EnquiryFormModal({
                     )}
                   </form>
 
-                  <p className="mt-4 text-center text-xs text-gray-400">
+                  <p className="mt-3 text-center text-[11px] text-gray-400 sm:text-xs">
                     We respect your privacy. No spam, ever.
                   </p>
                 </>

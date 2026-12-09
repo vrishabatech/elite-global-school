@@ -9,7 +9,7 @@ import Link from "next/link";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
-  { label: "Admission", href: "/admission" },
+  // { label: "Admission", href: "/admission" },
   { label: "About Us", href: "/about" },
   { label: "Sports Academy", href: "/sports-academy" },
   { label: "Mandatory Disclosure", href: "/mandatory-disclosure" },

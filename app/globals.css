@@ -151,3 +151,27 @@ body {
   background: #991b1b;
 }
 
+/* Compact branded scrollbar for the admission grade dropdown. */
+.admission-grade-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-secondary) transparent;
+}
+
+.admission-grade-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admission-grade-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 6px;
+}
+
+.admission-grade-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--brand-secondary);
+  border-radius: 999px;
+}
+
+.admission-grade-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-primary);
+}
+
